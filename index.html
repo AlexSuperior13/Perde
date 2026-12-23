@@ -53,6 +53,8 @@ dialog button.ana{background:var(--vurgu);color:#fff}
 #durum{margin-top:16px}
 .ekle{background:transparent;border:2px dashed var(--vurgu);aspect-ratio:2/3;display:grid;place-content:center;text-align:center;align-self:start}
 .ekle span{font-size:56px;line-height:1;color:var(--vurgu)}
+.sarmal{display:flex;flex-direction:column;gap:6px}
+.sarmal .kart{flex:1}
 [hidden]{display:none!important}
 @media(max-width:760px){.detay{grid-template-columns:1fr}.izgara{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 </style>
@@ -92,7 +94,7 @@ dialog button.ana{background:var(--vurgu);color:#fff}
   </section>
   <h2 class="bolumBaslik" id="listeBaslik">Filmler</h2>
   <div class="satir" id="kisiSatiri" hidden>
-    <button id="kisiDuzenle">Fotoğrafı değiştir</button>
+    <button id="kisiDuzenle">Düzenle</button>
     <button id="kisiSil" class="sil">Kişiyi sil</button>
   </div>
   <p id="durum">Yükleniyor...</p>
@@ -198,6 +200,14 @@ function kisiBaglantilari(adlar){
   return dd;
 }
 
+function duzenlenebilir(k, ac){
+  if(!admin) return k;
+  const kutu = el("div", null, "sarmal"), d = el("button", "✏️ Düzenle");
+  d.onclick = ac;
+  kutu.append(k, d);
+  return kutu;
+}
+
 function kart(ad, alt, poster, tikla){
   const k = el("button", null, "kart");
   const p = el("div", "🎬", "poster");
@@ -247,15 +257,17 @@ function ciz(){
       .filter(f => [f.ad, f.yonetmen, ...(f.oyuncular || [])].some(x => uyar(x || "")))
       .filter(f => !kisi || f.yonetmen === kisi || (f.oyuncular || []).includes(kisi))
       .filter(f => !secili || f.id !== secili.id)
-      .map(f => kart(f.ad, f.yil || "", f.poster, () => { $("ara").value = ""; location.hash = "film-" + f.id; scrollTo(0,0); }));
+      .map(f => duzenlenebilir(kart(f.ad, f.yil || "", f.poster, () => { $("ara").value = ""; location.hash = "film-" + f.id; scrollTo(0,0); }), () => formAc(f)));
   } else {
     const kayitli = kisiler.filter(k => k.tur === tur);
     const adlar = [...new Set([...kayitli.map(k => k.ad), ...filmler.flatMap(kisileri)])];
-    kartlar = adlar.filter(uyar).map(ad =>
-      kart(ad, filmler.filter(f => kisileri(f).includes(ad)).length + " film",
-        (kayitli.find(k => k.ad === ad) || {}).foto, () => {
-          $("ara").value = ""; location.hash = "kisi-" + encodeURIComponent(ad);
-        }));
+    kartlar = adlar.filter(uyar).map(ad => {
+      const kayit = kayitli.find(k => k.ad === ad);
+      const k = kart(ad, filmler.filter(f => kisileri(f).includes(ad)).length + " film", kayit && kayit.foto, () => {
+        $("ara").value = ""; location.hash = "kisi-" + encodeURIComponent(ad);
+      });
+      return duzenlenebilir(k, () => kisiFormAc(kayit, tur, ad));
+    });
   }
   const bos = !kartlar.length && !secili;
   if(admin && !secili && !kisi){
@@ -309,19 +321,19 @@ function formAc(film){
 
 window.onhashchange = ciz;
 
-function kisiFormAc(kayit, tur){
+function kisiFormAc(kayit, tur, eskiAd){
   const form = $("kisiFormu");
   form.reset();
   form.dataset.id = kayit ? kayit.id : "";
   form.dataset.tur = tur;
-  form.elements.ad.value = kayit ? kayit.ad : "";
-  form.elements.ad.readOnly = !!kayit;
+  form.dataset.eski = eskiAd || "";
+  form.elements.ad.value = eskiAd || "";
   form.elements.foto.value = kayit ? kayit.foto || "" : "";
-  $("kisiBaslik").textContent = kayit ? "Kişiyi düzenle" : tur === "oyuncu" ? "Yeni oyuncu" : "Yeni yönetmen";
+  $("kisiBaslik").textContent = eskiAd ? "Kişiyi düzenle" : tur === "oyuncu" ? "Yeni oyuncu" : "Yeni yönetmen";
   $("kisiHata").textContent = "";
   $("kisiPenceresi").showModal();
 }
-$("kisiDuzenle").onclick = () => kisiFormAc(acikKisi, acikKisi.tur);
+$("kisiDuzenle").onclick = () => kisiFormAc(acikKisi, acikKisi.tur, acikKisi.ad);
 $("kisiSil").onclick = async () => {
   if(!confirm(acikKisi.ad + " silinsin mi? (Filmlerdeki adı kalır.)")) return;
   const { error } = await db.from("kisiler").delete().eq("id", acikKisi.id);
@@ -336,6 +348,20 @@ $("kisiFormu").onsubmit = async e => {
   const sorgu = id ? db.from("kisiler").update(kayit).eq("id", id) : db.from("kisiler").insert(kayit);
   const { data, error } = await sorgu.select();
   if(error || !data.length){ $("kisiHata").textContent = "Kaydedilemedi: " + (error ? error.message : "yetki yok"); return; }
+  const eski = form.dataset.eski, tur = kayit.tur;
+  if(eski && eski !== kayit.ad){
+    for(const f of filmler){
+      let degisiklik = null;
+      if(tur === "yonetmen" && f.yonetmen === eski) degisiklik = { yonetmen: kayit.ad };
+      if(tur === "oyuncu" && (f.oyuncular || []).includes(eski))
+        degisiklik = { oyuncular: f.oyuncular.map(a => a === eski ? kayit.ad : a) };
+      if(!degisiklik) continue;
+      const sonuc = await db.from("filmler").update(degisiklik).eq("id", f.id);
+      if(sonuc.error) alert(f.ad + " güncellenemedi: " + sonuc.error.message);
+    }
+    if(location.hash === "#kisi-" + encodeURIComponent(eski))
+      history.replaceState(null, "", "#kisi-" + encodeURIComponent(kayit.ad));
+  }
   $("kisiPenceresi").close();
   await yukle();
 };
