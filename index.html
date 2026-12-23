@@ -51,6 +51,8 @@ dialog input{width:100%}
 dialog button.ana{background:var(--vurgu);color:#fff}
 .hata{color:#ff8a8a;margin-bottom:8px}
 #durum{margin-top:16px}
+.ekle{background:transparent;border:2px dashed var(--vurgu);aspect-ratio:2/3;display:grid;place-content:center;text-align:center;align-self:start}
+.ekle span{font-size:56px;line-height:1;color:var(--vurgu)}
 [hidden]{display:none!important}
 @media(max-width:760px){.detay{grid-template-columns:1fr}.izgara{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 </style>
@@ -89,6 +91,10 @@ dialog button.ana{background:var(--vurgu);color:#fff}
     </div>
   </section>
   <h2 class="bolumBaslik" id="listeBaslik">Filmler</h2>
+  <div class="satir" id="kisiSatiri" hidden>
+    <button id="kisiDuzenle">Fotoğrafı değiştir</button>
+    <button id="kisiSil" class="sil">Kişiyi sil</button>
+  </div>
   <p id="durum">Yükleniyor...</p>
   <div class="izgara" id="liste"></div>
 </main>
@@ -118,6 +124,16 @@ dialog button.ana{background:var(--vurgu);color:#fff}
   </form>
 </dialog>
 
+<dialog id="kisiPenceresi">
+  <form id="kisiFormu">
+    <h2 id="kisiBaslik"></h2>
+    <label>Ad soyad <input name="ad" required></label>
+    <label>Fotoğraf linki (boş kalabilir) <input name="foto"></label>
+    <p class="hata" id="kisiHata"></p>
+    <div class="satir"><button class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div>
+  </form>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db = supabase.createClient(
@@ -126,7 +142,7 @@ const db = supabase.createClient(
 );
 
 const $ = id => document.getElementById(id);
-let filmler = [], secili = null, bolum = "filmler", admin = false, kisiFiltre = "";
+let kisiler = [], acikKisi = null, filmler = [], secili = null, bolum = "filmler", admin = false, kisiFiltre = "";
 
 function el(etiket, metin, sinif){
   const e = document.createElement(etiket);
@@ -225,6 +241,7 @@ function ciz(){
   const q = $("ara").value.toLocaleLowerCase("tr");
   const uyar = x => String(x).toLocaleLowerCase("tr").includes(q);
   let kartlar;
+  const tur = bolum === "oyuncular" ? "oyuncu" : "yonetmen";
   if(bolum === "filmler"){
     kartlar = filmler
       .filter(f => [f.ad, f.yonetmen, ...(f.oyuncular || [])].some(x => uyar(x || "")))
@@ -232,22 +249,36 @@ function ciz(){
       .filter(f => !secili || f.id !== secili.id)
       .map(f => kart(f.ad, f.yil || "", f.poster, () => { $("ara").value = ""; location.hash = "film-" + f.id; scrollTo(0,0); }));
   } else {
-    kartlar = [...new Set(filmler.flatMap(kisileri))].filter(uyar).map(k =>
-      kart(k, filmler.filter(f => kisileri(f).includes(k)).length + " film", "", () => {
-        $("ara").value = ""; location.hash = "kisi-" + encodeURIComponent(k);
-      }));
+    const kayitli = kisiler.filter(k => k.tur === tur);
+    const adlar = [...new Set([...kayitli.map(k => k.ad), ...filmler.flatMap(kisileri)])];
+    kartlar = adlar.filter(uyar).map(ad =>
+      kart(ad, filmler.filter(f => kisileri(f).includes(ad)).length + " film",
+        (kayitli.find(k => k.ad === ad) || {}).foto, () => {
+          $("ara").value = ""; location.hash = "kisi-" + encodeURIComponent(ad);
+        }));
   }
+  const bos = !kartlar.length && !secili;
+  if(admin && !secili && !kisi){
+    const arti = el("button", null, "kart ekle");
+    arti.append(el("span","+"), el("p", bolum === "filmler" ? "Film ekle" : tur === "oyuncu" ? "Oyuncu ekle" : "Yönetmen ekle"));
+    arti.onclick = () => bolum === "filmler" ? formAc(null) : kisiFormAc(null, tur);
+    kartlar.unshift(arti);
+  }
+  acikKisi = kisi ? kisiler.find(k => k.ad === kisi) || null : null;
+  $("kisiSatiri").hidden = !(admin && acikKisi);
   $("liste").replaceChildren(...kartlar);
   $("listeBaslik").textContent = secili ? "Diğer filmler" : kisi ? kisi + " filmleri" :
     bolum === "oyuncular" ? "Oyuncular" : bolum === "yonetmenler" ? "Yönetmenler" : "Filmler";
   $("listeBaslik").hidden = !!secili && !kartlar.length;
-  $("durum").textContent = (kartlar.length || secili) ? "" : "Burada henüz bir şey yok.";
+  $("durum").textContent = bos ? "Burada henüz bir şey yok." : "";
 }
 
 async function yukle(){
   const { data, error } = await db.from("filmler").select("*").order("id", { ascending:false });
   if(error){ $("durum").textContent = "Filmler yüklenemedi: " + error.message; return; }
   filmler = data;
+  const k = await db.from("kisiler").select("*").order("ad");
+  kisiler = k.data || [];
   ciz();
 }
 
@@ -261,6 +292,7 @@ async function oturumKontrol(){
   $("ekleBtn").hidden = !admin;
   $("adminSatiri").hidden = !admin;
   $("girisBtn").textContent = session ? "Çıkış" : "Giriş";
+  ciz();
   return !!session;
 }
 
@@ -276,6 +308,37 @@ function formAc(film){
 }
 
 window.onhashchange = ciz;
+
+function kisiFormAc(kayit, tur){
+  const form = $("kisiFormu");
+  form.reset();
+  form.dataset.id = kayit ? kayit.id : "";
+  form.dataset.tur = tur;
+  form.elements.ad.value = kayit ? kayit.ad : "";
+  form.elements.ad.readOnly = !!kayit;
+  form.elements.foto.value = kayit ? kayit.foto || "" : "";
+  $("kisiBaslik").textContent = kayit ? "Kişiyi düzenle" : tur === "oyuncu" ? "Yeni oyuncu" : "Yeni yönetmen";
+  $("kisiHata").textContent = "";
+  $("kisiPenceresi").showModal();
+}
+$("kisiDuzenle").onclick = () => kisiFormAc(acikKisi, acikKisi.tur);
+$("kisiSil").onclick = async () => {
+  if(!confirm(acikKisi.ad + " silinsin mi? (Filmlerdeki adı kalır.)")) return;
+  const { error } = await db.from("kisiler").delete().eq("id", acikKisi.id);
+  if(error){ alert("Silinemedi: " + error.message); return; }
+  location.hash = acikKisi.tur === "oyuncu" ? "oyuncular" : "yonetmenler";
+  await yukle();
+};
+$("kisiFormu").onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, id = form.dataset.id;
+  const kayit = { ad: form.elements.ad.value.trim(), tur: form.dataset.tur, foto: temizle(form.elements.foto.value) };
+  const sorgu = id ? db.from("kisiler").update(kayit).eq("id", id) : db.from("kisiler").insert(kayit);
+  const { data, error } = await sorgu.select();
+  if(error || !data.length){ $("kisiHata").textContent = "Kaydedilemedi: " + (error ? error.message : "yetki yok"); return; }
+  $("kisiPenceresi").close();
+  await yukle();
+};
 document.querySelectorAll("[data-kapat]").forEach(b => b.onclick = () => b.closest("dialog").close());
 $("ara").oninput = () => { if(location.hash) history.replaceState(null, "", location.pathname); ciz(); };
 $("paylasBtn").onclick = async e => {
