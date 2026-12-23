@@ -55,6 +55,11 @@ dialog button.ana{background:var(--vurgu);color:#fff}
 .ekle span{font-size:56px;line-height:1;color:var(--vurgu)}
 .sarmal{display:flex;flex-direction:column;gap:6px}
 .sarmal .kart{flex:1}
+textarea{width:100%;background:#332e30;color:#fff;border:0;border-radius:8px;padding:10px 12px;font:inherit;resize:vertical}
+#ozet{white-space:pre-line}
+.yorum{border-top:1px solid #3a3436;padding:12px 0;overflow-wrap:anywhere}
+.yorum p{white-space:pre-line}
+.yorum button{padding:2px 10px;font-size:13px;margin-top:4px}
 [hidden]{display:none!important}
 @media(max-width:760px){.detay{grid-template-columns:1fr}.izgara{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 </style>
@@ -81,6 +86,17 @@ dialog button.ana{background:var(--vurgu);color:#fff}
       <div>
         <div class="cerceve" id="oynatici"></div>
         <div class="satir" id="sekmeler"></div>
+        <div class="kutu"><h3>Özet</h3><p id="ozet"></p></div>
+        <div class="kutu">
+          <h3 id="yorumBaslik">Yorumlar</h3>
+          <form id="yorumFormu" hidden>
+            <textarea name="metin" rows="3" maxlength="1000" placeholder="Yorumunu yaz..." required></textarea>
+            <div class="satir"><button class="ana">Gönder</button></div>
+          </form>
+          <p id="yorumGiris"><button id="yorumGirisBtn">Yorum yazmak için giriş yap ya da üye ol</button></p>
+          <p class="hata" id="yorumHata"></p>
+          <div id="yorumlar"></div>
+        </div>
       </div>
       <aside>
         <div class="kutu"><h3>Film bilgileri</h3><dl id="bilgi"></dl></div>
@@ -103,11 +119,13 @@ dialog button.ana{background:var(--vurgu);color:#fff}
 
 <dialog id="girisPenceresi">
   <form id="girisFormu">
-    <h2>Admin girişi</h2>
+    <h2 id="girisBaslik">Giriş yap</h2>
+    <label id="takmaAlan" hidden>Takma ad (yorumlarında görünür) <input name="takma" maxlength="30"></label>
     <label>E-posta <input name="email" type="email" required autocomplete="username"></label>
-    <label>Şifre <input name="sifre" type="password" required autocomplete="current-password"></label>
+    <label>Şifre <input name="sifre" type="password" required minlength="6" autocomplete="current-password"></label>
     <p class="hata" id="girisHata"></p>
-    <div class="satir"><button class="ana">Giriş yap</button><button type="button" data-kapat>Vazgeç</button></div>
+    <div class="satir"><button class="ana" id="girisGonder">Giriş yap</button><button type="button" data-kapat>Vazgeç</button></div>
+    <button type="button" id="modBtn">Hesabın yok mu? Üye ol</button>
   </form>
 </dialog>
 
@@ -118,6 +136,9 @@ dialog button.ana{background:var(--vurgu);color:#fff}
     <label>Yıl <input name="yil" type="number" min="1880" max="2100"></label>
     <label>Yönetmen <input name="yonetmen"></label>
     <label>Oyuncular (virgülle ayır) <input name="oyuncular"></label>
+    <label>Özet <textarea name="ozet" rows="4"></textarea></label>
+    <label>Tür (örn. Bilim kurgu, Dram) <input name="tur"></label>
+    <label>Süre (dakika) <input name="sure" type="number" min="1" max="1000"></label>
     <label>Poster resmi linki <input name="poster"></label>
     <label>Film linki (YouTube, embed ya da .mp4) <input name="film_link"></label>
     <label>Fragman linki <input name="fragman_link"></label>
@@ -225,7 +246,31 @@ function kart(ad, alt, poster, tikla){
 
 const kisileri = f => bolum === "oyuncular" ? (f.oyuncular || []) : [f.yonetmen].filter(Boolean);
 
-let gosterilen = "";
+let gosterilen = "", yorumFilmi = null, uye = null;
+
+async function yorumlariYukle(){
+  const no = yorumFilmi;
+  $("yorumlar").replaceChildren(); $("yorumHata").textContent = ""; $("yorumBaslik").textContent = "Yorumlar";
+  const { data, error } = await db.from("yorumlar").select("*").eq("film_id", no).order("id", { ascending:false });
+  if(no !== yorumFilmi) return;
+  if(error){ $("yorumHata").textContent = "Yorumlar yüklenemedi."; return; }
+  $("yorumBaslik").textContent = "Yorumlar (" + data.length + ")";
+  $("yorumlar").replaceChildren(...data.map(y => {
+    const kutu = el("div", null, "yorum");
+    kutu.append(el("b", y.ad), " ", el("small", new Date(y.tarih).toLocaleDateString("tr-TR")), el("p", y.metin));
+    if(admin || (uye && uye.id === y.user_id)){
+      const sil = el("button", "Sil");
+      sil.onclick = async () => {
+        if(!confirm("Yorum silinsin mi?")) return;
+        const r = await db.from("yorumlar").delete().eq("id", y.id);
+        if(r.error) alert("Silinemedi: " + r.error.message);
+        yorumlariYukle();
+      };
+      kutu.append(sil);
+    }
+    return kutu;
+  }));
+}
 function ciz(){
   const hash = location.hash.slice(1);
   const filmNo = hash.match(/^film-(\d+)$/);
@@ -243,10 +288,14 @@ function ciz(){
     $("yolAd").textContent = f.ad;
     $("bilgi").replaceChildren(
       el("dt","Yapım yılı"), el("dd", f.yil || "-"),
+      el("dt","Tür"), el("dd", f.tur || "-"),
+      el("dt","Süre"), el("dd", f.sure ? f.sure + " dk" : "-"),
       el("dt","Yönetmen"), kisiBaglantilari([f.yonetmen].filter(Boolean)),
       el("dt","Oyuncular"), kisiBaglantilari(f.oyuncular || []));
+    $("ozet").textContent = f.ozet || "Henüz özet eklenmedi.";
+    if(yorumFilmi !== f.id){ yorumFilmi = f.id; $("yorumFormu").reset(); yorumlariYukle(); }
     if(gosterilen !== anahtar){ gosterilen = anahtar; oynaticiyiKur(f); }
-  } else { gosterilen = ""; $("oynatici").replaceChildren(); }
+  } else { gosterilen = ""; yorumFilmi = null; $("oynatici").replaceChildren(); }
 
   const q = $("ara").value.toLocaleLowerCase("tr");
   const uyar = x => String(x).toLocaleLowerCase("tr").includes(q);
@@ -302,6 +351,10 @@ async function oturumKontrol(){
     admin = !!(data && data.length);
   }
   $("ekleBtn").hidden = !admin;
+  uye = session ? session.user : null;
+  $("yorumFormu").hidden = !uye;
+  $("yorumGiris").hidden = !!uye;
+  if(yorumFilmi) yorumlariYukle();
   $("adminSatiri").hidden = !admin;
   $("girisBtn").textContent = session ? "Çıkış" : "Giriş";
   ciz();
@@ -314,7 +367,7 @@ function formAc(film){
   form.dataset.id = film ? film.id : "";
   $("formBaslik").textContent = film ? "Filmi düzenle" : "Yeni film";
   $("filmHata").textContent = "";
-  if(film) for(const alan of ["ad","yil","yonetmen","poster","film_link","fragman_link"]) form.elements[alan].value = film[alan] ?? "";
+  if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","poster","film_link","fragman_link"]) form.elements[alan].value = film[alan] ?? "";
   if(film) form.elements.oyuncular.value = (film.oyuncular || []).join(", ");
   $("filmPenceresi").showModal();
 }
@@ -375,22 +428,49 @@ $("paylasBtn").onclick = async e => {
 $("ekleBtn").onclick = () => formAc(null);
 $("duzenleBtn").onclick = () => formAc(secili);
 
+let uyeOl = false;
+function girisModu(yeni){
+  uyeOl = yeni;
+  $("girisBaslik").textContent = yeni ? "Üye ol" : "Giriş yap";
+  $("girisGonder").textContent = yeni ? "Üye ol" : "Giriş yap";
+  $("modBtn").textContent = yeni ? "Zaten üye misin? Giriş yap" : "Hesabın yok mu? Üye ol";
+  $("takmaAlan").hidden = !yeni;
+  $("girisFormu").elements.takma.required = yeni;
+  $("girisHata").textContent = "";
+}
+function girisAc(){ girisModu(false); $("girisPenceresi").showModal(); }
+$("modBtn").onclick = () => girisModu(!uyeOl);
+$("yorumGirisBtn").onclick = girisAc;
+
 $("girisBtn").onclick = async () => {
   const { data:{ session } } = await db.auth.getSession();
   if(session){ await db.auth.signOut(); await oturumKontrol(); }
-  else { $("girisHata").textContent = ""; $("girisPenceresi").showModal(); }
+  else girisAc();
 };
 
 $("girisFormu").onsubmit = async e => {
   e.preventDefault();
   const form = e.target;
-  const { error } = await db.auth.signInWithPassword({
-    email: form.elements.email.value.trim(), password: form.elements.sifre.value
-  });
-  if(error){ $("girisHata").textContent = "Giriş yapılamadı: " + error.message; return; }
+  const email = form.elements.email.value.trim(), password = form.elements.sifre.value;
+  const { data, error } = uyeOl
+    ? await db.auth.signUp({ email, password, options:{ data:{ takma_ad: form.elements.takma.value.trim() } } })
+    : await db.auth.signInWithPassword({ email, password });
+  if(error){ $("girisHata").textContent = (uyeOl ? "Üye olunamadı: " : "Giriş yapılamadı: ") + error.message; return; }
+  if(!data.session){ $("girisHata").textContent = "E-posta onayı açık görünüyor, giriş yapılamadı."; return; }
   form.reset();
   $("girisPenceresi").close();
   await oturumKontrol();
+};
+
+$("yorumFormu").onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, metin = form.elements.metin.value.trim();
+  if(!metin || !uye) return;
+  const ad = (uye.user_metadata && uye.user_metadata.takma_ad) || (admin ? "Seyirci" : "Üye");
+  const { error } = await db.from("yorumlar").insert({ film_id: yorumFilmi, ad, metin });
+  if(error){ $("yorumHata").textContent = "Gönderilemedi: " + error.message; return; }
+  form.reset();
+  yorumlariYukle();
 };
 
 $("filmFormu").onsubmit = async e => {
@@ -400,6 +480,9 @@ $("filmFormu").onsubmit = async e => {
     ad: v("ad"),
     yil: v("yil") ? Number(v("yil")) : null,
     yonetmen: v("yonetmen"),
+    ozet: v("ozet"),
+    tur: v("tur"),
+    sure: v("sure") ? Number(v("sure")) : null,
     oyuncular: v("oyuncular").split(",").map(s => s.trim()).filter(Boolean),
     poster: temizle(v("poster")),
     film_link: temizle(v("film_link")),
