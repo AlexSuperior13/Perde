@@ -84,6 +84,10 @@ textarea{width:100%;background:#332e30;color:#fff;border:0;border-radius:8px;pad
 @media(max-width:640px){.kunye{grid-template-columns:1fr}.afis{width:180px}}
 [hidden]{display:none!important}
 @media(max-width:760px){.detay{grid-template-columns:1fr}.izgara{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.altSatir{display:flex;gap:6px;margin-bottom:6px}
+#altSatirlar .altSatir input{margin:0;min-width:0}
+#altSatirlar .altSatir input:first-child{flex:0 0 32%}
+#altSatirlar .altSatir input:nth-child(2){flex:1}
 </style>
 </head>
 <body>
@@ -186,6 +190,11 @@ textarea{width:100%;background:#332e30;color:#fff;border:0;border-radius:8px;pad
     <label>Poster resmi linki <input name="poster"></label>
     <label>Film linki (YouTube, embed ya da .mp4) <input name="film_link"></label>
     <label>Fragman linki <input name="fragman_link"></label>
+    <div>
+      <p class="soluk">Alternatif kaynaklar (isim + embed, iframe ya da .mp4 linki)</p>
+      <div id="altSatirlar"></div>
+      <button type="button" id="altEkle">+ Alternatif Ekle</button>
+    </div>
     <p class="hata" id="filmHata"></p>
     <div class="satir"><button class="ana">Kaydet</button><button type="button" data-kapat>Vazgeç</button></div>
   </form>
@@ -241,16 +250,25 @@ function oynat(adres){
   kutu.replaceChildren(o);
 }
 
-function sec(isim){
-  [...$("sekmeler").children].forEach(x => x.classList.toggle("aktif", x.textContent === isim));
+function kaynaklar(f){
+  return [
+    { ad:"Film", link:f.film_link },
+    ...(Array.isArray(f.alternatifler) ? f.alternatifler : []),
+    { ad:"Fragman", link:f.fragman_link }
+  ].filter(k => k.link);
+}
+
+function sec(sira){
+  const k = kaynaklar(secili)[sira];
+  [...$("sekmeler").children].forEach((x, i) => x.classList.toggle("aktif", i === sira));
   $("kapak").hidden = true;
-  oynat(isim === "Film" ? secili.film_link : secili.fragman_link);
+  oynat(k ? k.link : "");
 }
 
 function oynaticiyiKur(f){
-  $("sekmeler").replaceChildren(...["Film","Fragman"].map((isim, i) => {
-    const d = el("button", isim, i === 0 ? "aktif" : "");
-    d.onclick = () => sec(isim);
+  $("sekmeler").replaceChildren(...kaynaklar(f).map((k, i) => {
+    const d = el("button", k.ad, i === 0 ? "aktif" : "");
+    d.onclick = () => sec(i);
     return d;
   }));
   $("oynatici").replaceChildren();
@@ -466,9 +484,22 @@ async function oturumKontrol(){
   return !!session;
 }
 
+function altSatirEkle(k = {}){
+  const satir = el("div", null, "altSatir");
+  const ad = document.createElement("input"), link = document.createElement("input"), sil = el("button", "✕");
+  ad.placeholder = "İsim (VidMoly)"; ad.value = k.ad || "";
+  link.placeholder = "Link ya da iframe kodu"; link.value = k.link || "";
+  sil.type = "button"; sil.setAttribute("aria-label", "Alternatifi sil");
+  sil.onclick = () => satir.remove();
+  satir.append(ad, link, sil);
+  $("altSatirlar").append(satir);
+}
+
 function formAc(film){
   const form = $("filmFormu");
   form.reset();
+  $("altSatirlar").replaceChildren();
+  (film && film.alternatifler || []).forEach(altSatirEkle);
   form.dataset.id = film ? film.id : "";
   $("formBaslik").textContent = film ? "Filmi düzenle" : "Yeni film";
   $("filmHata").textContent = "";
@@ -530,8 +561,9 @@ $("paylasBtn").onclick = async e => {
   catch(err){ prompt("Bağlantı:", location.href); }
   setTimeout(() => e.target.textContent = "Bağlantıyı kopyala", 2000);
 };
-$("kapak").onclick = () => sec(secili.film_link ? "Film" : "Fragman");
-$("fragmanBtn").onclick = () => { sec("Fragman"); $("oynatici").scrollIntoView({ behavior:"smooth", block:"center" }); };
+$("kapak").onclick = () => sec(0);
+$("altEkle").onclick = () => altSatirEkle();
+$("fragmanBtn").onclick = () => { sec(secili.fragman_link ? kaynaklar(secili).length - 1 : -1); $("oynatici").scrollIntoView({ behavior:"smooth", block:"center" }); };
 $("ekleBtn").onclick = () => formAc(null);
 $("duzenleBtn").onclick = () => formAc(secili);
 
@@ -595,7 +627,11 @@ $("filmFormu").onsubmit = async e => {
     oyuncular: v("oyuncular").split(",").map(s => s.trim()).filter(Boolean),
     poster: temizle(v("poster")),
     film_link: temizle(v("film_link")),
-    fragman_link: temizle(v("fragman_link"))
+    fragman_link: temizle(v("fragman_link")),
+    alternatifler: [...$("altSatirlar").children].map((satir, i) => {
+      const [ad, link] = satir.querySelectorAll("input");
+      return { ad: ad.value.trim() || "Alternatif " + (i + 1), link: temizle(link.value) };
+    }).filter(k => k.link)
   };
   const id = form.dataset.id;
   const sorgu = id ? db.from("filmler").update(film).eq("id", id) : db.from("filmler").insert(film);
