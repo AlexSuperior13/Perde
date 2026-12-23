@@ -6,53 +6,89 @@
 <meta name="description" content="Seyirci: yapay zekâ kısa filmleri ve fragmanlar.">
 <title>Seyirci</title>
 <style>
+:root{--bordo:#6e1423;--koyu:#4f0d18;--vurgu:#c2334d;--zemin:#191718;--kutu:#242122}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#111216;color:#eee;font-family:system-ui,sans-serif;line-height:1.5}
-header{background:#1b1d23;border-bottom:3px solid #e0a526;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-header h1{color:#e0a526;font-size:24px;margin-right:auto}
-button{background:#272a32;color:#eee;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit}
-button.aktif,button.ana{background:#e0a526;color:#111}
+body{background:var(--zemin);color:#f2eeee;font-family:Roboto,system-ui,sans-serif;line-height:1.5}
+header{background:var(--bordo)}
+.ic{max-width:1150px;margin:auto;padding:0 16px}
+.ust{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding-top:16px;padding-bottom:8px}
+.logo{color:#fff;font-size:30px;font-weight:800;text-decoration:none;display:flex;align-items:center;gap:8px}
+#ara{flex:1;min-width:220px;background:var(--koyu);padding:14px 18px;font-size:16px}
+#ara::placeholder{color:#d9a9b1}
+nav{display:flex;gap:28px;padding-top:6px;padding-bottom:12px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;white-space:nowrap;padding-bottom:4px;border-bottom:3px solid transparent}
+nav a.aktif{border-color:#fff;font-weight:700}
+button{background:#332e30;color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
+header button{background:var(--koyu)}
+button.ana,header button.ana{background:#fff;color:var(--bordo);font-weight:700}
+button.aktif{background:var(--vurgu)}
 button.sil{background:#a3262c}
-input{background:#272a32;color:#eee;border:0;border-radius:6px;padding:8px 12px;font:inherit}
-main{max-width:1100px;margin:auto;padding:16px}
-.cerceve{aspect-ratio:16/9;background:#000;border:4px solid #e0a526;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px #000a;display:grid;place-items:center}
+input{background:#332e30;color:#fff;border:0;border-radius:8px;padding:9px 12px;font:inherit}
+main{max-width:1150px;margin:auto;padding:24px 16px 60px}
+.yol{color:#a9a2a4;font-size:14px}
+.yol a{color:inherit;text-decoration:none}
+#baslik{font-size:clamp(30px,5vw,54px);font-weight:600;margin:10px 0 18px;line-height:1.15}
+.detay{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:28px;align-items:start}
+.cerceve{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;display:grid;place-items:center}
 .cerceve iframe,.cerceve video{width:100%;height:100%;border:0}
 .satir{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
-.kart{background:#1b1d23;border-radius:10px;overflow:hidden;text-align:left;padding:0}
-.poster{aspect-ratio:2/3;background:#2d3039;display:grid;place-items:center;font-size:40px}
+.kutu{background:var(--kutu);border:1px solid #3a3436;border-radius:14px;padding:20px;margin-bottom:16px}
+.kutu h3{font-size:22px;margin-bottom:8px}
+.kutu dt{color:#a9a2a4;font-size:13px;margin-top:10px}
+.kutu dd a{color:#ff9aab;text-decoration:none}
+.bolumBaslik{margin:28px 0 0;border-left:5px solid var(--vurgu);padding-left:12px}
+.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;margin-top:16px}
+.kart{background:var(--kutu);border-radius:10px;overflow:hidden;text-align:left;padding:0;transition:transform .15s}
+.kart:hover{transform:translateY(-4px)}
+.poster{aspect-ratio:2/3;background:#332e30;display:grid;place-items:center;font-size:40px;overflow:hidden}
 .poster img{width:100%;height:100%;object-fit:cover}
-.kart p{padding:8px}
-small{color:#9a9da6}
-dialog{margin:auto;background:#1b1d23;color:#eee;border:2px solid #e0a526;border-radius:12px;padding:20px;width:min(440px,92vw)}
+.kart p{padding:10px}
+small{color:#a9a2a4}
+dialog{margin:auto;background:var(--kutu);color:#f2eeee;border:2px solid var(--vurgu);border-radius:12px;padding:20px;width:min(440px,92vw)}
 dialog::backdrop{background:#000b}
 dialog label{display:block;margin-bottom:10px;font-size:14px}
 dialog input{width:100%}
+dialog button.ana{background:var(--vurgu);color:#fff}
 .hata{color:#ff8a8a;margin-bottom:8px}
+#durum{margin-top:16px}
 [hidden]{display:none!important}
+@media(max-width:760px){.detay{grid-template-columns:1fr}.izgara{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Seyirci</h1>
-  <button data-bolum="filmler" class="aktif">Filmler</button>
-  <button data-bolum="oyuncular">Oyuncular</button>
-  <button data-bolum="yonetmenler">Yönetmenler</button>
-  <input id="ara" placeholder="Ara..." aria-label="Ara">
-  <button id="ekleBtn" class="ana" hidden>+ Film ekle</button>
-  <button id="girisBtn">Giriş</button>
+  <div class="ic ust">
+    <a class="logo" href="#">🎟️ Seyirci</a>
+    <input id="ara" placeholder="Film, oyuncu veya yönetmen arayın..." aria-label="Ara">
+    <button id="ekleBtn" class="ana" hidden>+ Film ekle</button>
+    <button id="girisBtn">Giriş</button>
+  </div>
+  <nav class="ic">
+    <a href="#" data-bolum="filmler">Filmler</a>
+    <a href="#oyuncular" data-bolum="oyuncular">Oyuncular</a>
+    <a href="#yonetmenler" data-bolum="yonetmenler">Yönetmenler</a>
+  </nav>
 </header>
 <main>
-  <section id="oynaticiAlani" hidden>
-    <div class="cerceve" id="oynatici"></div>
-    <div class="satir" id="sekmeler"></div>
-    <h2 id="baslik"></h2>
-    <small id="bilgi"></small>
-    <div class="satir" id="adminSatiri" hidden>
-      <button id="duzenleBtn">Düzenle</button>
-      <button id="silBtn" class="sil">Sil</button>
+  <section id="detayAlani" hidden>
+    <div class="yol"><a href="#">Anasayfa</a> › <a href="#">Tüm Filmler</a> › <b id="yolAd"></b></div>
+    <h1 id="baslik"></h1>
+    <div class="detay">
+      <div>
+        <div class="cerceve" id="oynatici"></div>
+        <div class="satir" id="sekmeler"></div>
+      </div>
+      <aside>
+        <div class="kutu"><h3>Film bilgileri</h3><dl id="bilgi"></dl></div>
+        <div class="kutu"><h3>Paylaş</h3><button id="paylasBtn">Bağlantıyı kopyala</button></div>
+        <div class="satir" id="adminSatiri" hidden>
+          <button id="duzenleBtn">Düzenle</button>
+          <button id="silBtn" class="sil">Sil</button>
+        </div>
+      </aside>
     </div>
   </section>
+  <h2 class="bolumBaslik" id="listeBaslik">Filmler</h2>
   <p id="durum">Yükleniyor...</p>
   <div class="izgara" id="liste"></div>
 </main>
@@ -122,23 +158,28 @@ function oynat(adres){
   kutu.replaceChildren(o);
 }
 
-function filmSec(f){
-  secili = f;
-  $("oynaticiAlani").hidden = !f || bolum !== "filmler";
-  if(!f){ $("oynatici").replaceChildren(); return; }
-  $("baslik").textContent = f.ad + (f.yil ? " (" + f.yil + ")" : "");
-  $("bilgi").textContent = "Yönetmen: " + (f.yonetmen || "-") + " · Oyuncular: " + ((f.oyuncular || []).join(", ") || "-");
+function oynaticiyiKur(f){
   const dugmeler = [["Film", f.film_link], ["Fragman", f.fragman_link]].map(([isim, adres], i) => {
-    const b = el("button", isim, i === 0 ? "aktif" : "");
-    b.onclick = () => {
-      [...$("sekmeler").children].forEach(x => x.classList.toggle("aktif", x === b));
+    const d = el("button", isim, i === 0 ? "aktif" : "");
+    d.onclick = () => {
+      [...$("sekmeler").children].forEach(x => x.classList.toggle("aktif", x === d));
       oynat(adres);
     };
-    return b;
+    return d;
   });
   $("sekmeler").replaceChildren(...dugmeler);
   oynat(f.film_link);
-  $("adminSatiri").hidden = !admin;
+}
+
+function kisiBaglantilari(adlar){
+  const dd = el("dd");
+  adlar.forEach((ad, i) => {
+    const a = el("a", ad); a.href = "#kisi-" + encodeURIComponent(ad);
+    if(i) dd.append(", ");
+    dd.append(a);
+  });
+  if(!adlar.length) dd.textContent = "-";
+  return dd;
 }
 
 function kart(ad, alt, poster, tikla){
@@ -158,37 +199,55 @@ function kart(ad, alt, poster, tikla){
 
 const kisileri = f => bolum === "oyuncular" ? (f.oyuncular || []) : [f.yonetmen].filter(Boolean);
 
+let gosterilen = "";
 function ciz(){
+  const hash = location.hash.slice(1);
+  const filmNo = hash.match(/^film-(\d+)$/);
+  secili = filmNo ? filmler.find(f => String(f.id) === filmNo[1]) || null : null;
+  let kisi = "";
+  if(hash.startsWith("kisi-")){ try{ kisi = decodeURIComponent(hash.slice(5)); }catch(e){} }
+  bolum = (hash === "oyuncular" || hash === "yonetmenler") ? hash : "filmler";
+  document.querySelectorAll("[data-bolum]").forEach(x => x.classList.toggle("aktif", x.dataset.bolum === bolum));
+
+  $("detayAlani").hidden = !secili;
+  $("adminSatiri").hidden = !admin;
+  if(secili){
+    const f = secili, anahtar = JSON.stringify(f);
+    $("baslik").textContent = f.ad;
+    $("yolAd").textContent = f.ad;
+    $("bilgi").replaceChildren(
+      el("dt","Yapım yılı"), el("dd", f.yil || "-"),
+      el("dt","Yönetmen"), kisiBaglantilari([f.yonetmen].filter(Boolean)),
+      el("dt","Oyuncular"), kisiBaglantilari(f.oyuncular || []));
+    if(gosterilen !== anahtar){ gosterilen = anahtar; oynaticiyiKur(f); }
+  } else { gosterilen = ""; $("oynatici").replaceChildren(); }
+
   const q = $("ara").value.toLocaleLowerCase("tr");
-  const uyar = s => String(s).toLocaleLowerCase("tr").includes(q);
+  const uyar = x => String(x).toLocaleLowerCase("tr").includes(q);
   let kartlar;
   if(bolum === "filmler"){
     kartlar = filmler
-      .filter(f => uyar(f.ad) && (!kisiFiltre || f.yonetmen === kisiFiltre || (f.oyuncular || []).includes(kisiFiltre)))
-      .map(f => kart(f.ad, f.yil || "", f.poster, () => { filmSec(f); scrollTo({top:0, behavior:"smooth"}); }));
+      .filter(f => [f.ad, f.yonetmen, ...(f.oyuncular || [])].some(x => uyar(x || "")))
+      .filter(f => !kisi || f.yonetmen === kisi || (f.oyuncular || []).includes(kisi))
+      .filter(f => !secili || f.id !== secili.id)
+      .map(f => kart(f.ad, f.yil || "", f.poster, () => { $("ara").value = ""; location.hash = "film-" + f.id; scrollTo(0,0); }));
   } else {
-    kartlar = [...new Set(filmler.flatMap(kisileri))].filter(uyar).map(kisi =>
-      kart(kisi, filmler.filter(f => kisileri(f).includes(kisi)).length + " film", "", () => {
-        bolumAc("filmler"); kisiFiltre = kisi; ciz();
+    kartlar = [...new Set(filmler.flatMap(kisileri))].filter(uyar).map(k =>
+      kart(k, filmler.filter(f => kisileri(f).includes(k)).length + " film", "", () => {
+        $("ara").value = ""; location.hash = "kisi-" + encodeURIComponent(k);
       }));
   }
   $("liste").replaceChildren(...kartlar);
-  $("durum").textContent = kartlar.length ? (kisiFiltre ? kisiFiltre + " filmleri (tümü için Filmler'e bas)" : "") : "Burada henüz bir şey yok.";
-}
-
-function bolumAc(yeni){
-  bolum = yeni; kisiFiltre = "";
-  document.querySelectorAll("[data-bolum]").forEach(x => x.classList.toggle("aktif", x.dataset.bolum === yeni));
-  if(yeni !== "filmler") $("oynatici").replaceChildren();
-  filmSec(yeni === "filmler" ? (secili || filmler[0] || null) : secili);
-  ciz();
+  $("listeBaslik").textContent = secili ? "Diğer filmler" : kisi ? kisi + " filmleri" :
+    bolum === "oyuncular" ? "Oyuncular" : bolum === "yonetmenler" ? "Yönetmenler" : "Filmler";
+  $("listeBaslik").hidden = !!secili && !kartlar.length;
+  $("durum").textContent = (kartlar.length || secili) ? "" : "Burada henüz bir şey yok.";
 }
 
 async function yukle(){
   const { data, error } = await db.from("filmler").select("*").order("id", { ascending:false });
   if(error){ $("durum").textContent = "Filmler yüklenemedi: " + error.message; return; }
   filmler = data;
-  filmSec(filmler.find(f => secili && f.id === secili.id) || filmler[0] || null);
   ciz();
 }
 
@@ -216,9 +275,14 @@ function formAc(film){
   $("filmPenceresi").showModal();
 }
 
-document.querySelectorAll("[data-bolum]").forEach(b => b.onclick = () => bolumAc(b.dataset.bolum));
+window.onhashchange = ciz;
 document.querySelectorAll("[data-kapat]").forEach(b => b.onclick = () => b.closest("dialog").close());
-$("ara").oninput = ciz;
+$("ara").oninput = () => { if(location.hash) history.replaceState(null, "", location.pathname); ciz(); };
+$("paylasBtn").onclick = async e => {
+  try{ await navigator.clipboard.writeText(location.href); e.target.textContent = "Kopyalandı"; }
+  catch(err){ prompt("Bağlantı:", location.href); }
+  setTimeout(() => e.target.textContent = "Bağlantıyı kopyala", 2000);
+};
 $("ekleBtn").onclick = () => formAc(null);
 $("duzenleBtn").onclick = () => formAc(secili);
 
@@ -257,15 +321,15 @@ $("filmFormu").onsubmit = async e => {
   const { data, error } = await sorgu.select();
   if(error || !data.length){ $("filmHata").textContent = "Kaydedilemedi: " + (error ? error.message : "yetki yok"); return; }
   $("filmPenceresi").close();
-  secili = data[0];
   await yukle();
+  location.hash = "film-" + data[0].id;
 };
 
 $("silBtn").onclick = async () => {
   if(!secili || !confirm('"' + secili.ad + '" silinsin mi?')) return;
   const { data, error } = await db.from("filmler").delete().eq("id", secili.id).select();
   if(error || !data.length){ alert("Silinemedi: " + (error ? error.message : "yetki yok")); return; }
-  secili = null;
+  history.replaceState(null, "", location.pathname);
   await yukle();
 };
 
