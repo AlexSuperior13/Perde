@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://izle.seyirci.workers.dev/sitemap.xml
