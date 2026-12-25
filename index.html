@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Seyirci: yapay zekâ kısa filmleri ve fragmanlar.">
 <title>Seyirci</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.css">
 <style>
 :root{--bordo:#6e1423;--koyu:#4f0d18;--vurgu:#c2334d;--zemin:#191718;--kutu:#242122}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -88,6 +89,11 @@ textarea{width:100%;background:#332e30;color:#fff;border:0;border-radius:8px;pad
 #altSatirlar .altSatir input{margin:0;min-width:0}
 #altSatirlar .altSatir input:first-child{flex:0 0 32%}
 #altSatirlar .altSatir input:nth-child(2){flex:1}
+:root{--plyr-color-main:var(--vurgu)}
+.cerceve .plyr{position:absolute;inset:0;width:100%;height:100%}
+.cerceve .plyr__video-wrapper{height:100%}
+#yorumFormu input{width:100%;margin-bottom:8px}
+.tuzak{position:absolute;left:-9999px}
 </style>
 </head>
 <body>
@@ -145,11 +151,13 @@ textarea{width:100%;background:#332e30;color:#fff;border:0;border-radius:8px;pad
     <div class="oyuncuSerit" id="oyuncuSerit"></div>
         <div class="kutu">
           <h3 id="yorumBaslik">Yorumlar</h3>
-          <form id="yorumFormu" hidden>
+          <form id="yorumFormu">
+            <input name="ad" id="misafirAd" maxlength="30" placeholder="Adın" aria-label="Adın" required>
+            <input name="site" class="tuzak" tabindex="-1" autocomplete="off" aria-hidden="true">
             <textarea name="metin" rows="3" maxlength="1000" placeholder="Yorumunu yaz..." required></textarea>
             <div class="satir"><button class="ana">Gönder</button></div>
           </form>
-          <p id="yorumGiris"><button id="yorumGirisBtn">Yorum yazmak için giriş yap ya da üye ol</button></p>
+          <p id="yorumGiris" class="soluk">Üye olmadan yazabilirsin. <button id="yorumGirisBtn" type="button">Giriş yap / üye ol</button></p>
           <p class="hata" id="yorumHata"></p>
           <div id="yorumlar"></div>
         </div>
@@ -210,6 +218,7 @@ textarea{width:100%;background:#332e30;color:#fff;border:0;border-radius:8px;pad
   </form>
 </dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db = supabase.createClient(
@@ -238,16 +247,28 @@ function temizle(girdi){
   return /^\s*(javascript|data|vbscript):/i.test(s) ? "" : s;
 }
 
+let plyr = null;
+function plyrKapat(){ if(plyr){ plyr.destroy(); plyr = null; } }
+
 function oynat(adres){
+  plyrKapat();
   const kutu = $("oynatici");
   adres = temizle(adres);
   if(!adres){ kutu.replaceChildren(el("p","Henüz link eklenmedi.")); return; }
   const mp4 = adres.split("?")[0].toLowerCase().endsWith(".mp4");
   const o = document.createElement(mp4 ? "video" : "iframe");
   o.src = adres;
-  if(mp4) o.controls = true;
+  if(mp4){ o.controls = true; o.playsInline = true; }
   else { o.allowFullscreen = true; o.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; }
   kutu.replaceChildren(o);
+  if(mp4 && window.Plyr) plyr = new Plyr(o, {
+    controls: ["play-large","play","rewind","fast-forward","progress","current-time","duration","mute","volume","settings","pip","airplay","fullscreen"],
+    seekTime: 10,
+    iconUrl: "https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.svg",
+    i18n: { play:"Oynat", pause:"Duraklat", rewind:"{seektime} sn geri", fastForward:"{seektime} sn ileri",
+      settings:"Ayarlar", speed:"Hız", normal:"Normal", mute:"Sesi kapat", unmute:"Sesi aç",
+      enterFullscreen:"Tam ekran", exitFullscreen:"Tam ekrandan çık", pip:"Küçük pencere" }
+  });
 }
 
 function kaynaklar(f){
@@ -263,6 +284,7 @@ function sec(sira){
   [...$("sekmeler").children].forEach((x, i) => x.classList.toggle("aktif", i === sira));
   $("kapak").hidden = true;
   oynat(k ? k.link : "");
+  if(plyr){ const p = plyr.play(); if(p && p.catch) p.catch(() => {}); }
 }
 
 function oynaticiyiKur(f){
@@ -271,6 +293,7 @@ function oynaticiyiKur(f){
     d.onclick = () => sec(i);
     return d;
   }));
+  plyrKapat();
   $("oynatici").replaceChildren();
   const yt = temizle(f.film_link || f.fragman_link).match(/youtube\.com\/embed\/([\w-]{11})/);
   const resim = yt ? "https://img.youtube.com/vi/" + yt[1] + "/hqdefault.jpg" : temizle(f.poster);
@@ -385,7 +408,7 @@ async function yorumlariYukle(){
   $("yorumBaslik").textContent = "Yorumlar (" + data.length + ")";
   $("yorumlar").replaceChildren(...data.map(y => {
     const kutu = el("div", null, "yorum");
-    kutu.append(el("b", y.ad), " ", el("small", new Date(y.tarih).toLocaleDateString("tr-TR")), el("p", y.metin));
+    kutu.append(el("b", y.ad), y.user_id ? " " : " (misafir) ", el("small", new Date(y.tarih).toLocaleDateString("tr-TR")), el("p", y.metin));
     if(admin || (uye && uye.id === y.user_id)){
       const sil = el("button", "Sil");
       sil.onclick = async () => {
@@ -416,7 +439,7 @@ function ciz(){
     $("ozet").textContent = f.ozet || "Henüz özet eklenmedi.";
     if(yorumFilmi !== f.id){ yorumFilmi = f.id; $("yorumFormu").reset(); yorumlariYukle(); }
     if(gosterilen !== anahtar){ gosterilen = anahtar; oynaticiyiKur(f); }
-  } else { gosterilen = ""; yorumFilmi = null; $("oynatici").replaceChildren(); }
+  } else { gosterilen = ""; yorumFilmi = null; plyrKapat(); $("oynatici").replaceChildren(); }
 
   const q = $("ara").value.toLocaleLowerCase("tr");
   const uyar = x => String(x).toLocaleLowerCase("tr").includes(q);
@@ -474,7 +497,8 @@ async function oturumKontrol(){
   }
   $("ekleBtn").hidden = !admin;
   uye = session ? session.user : null;
-  $("yorumFormu").hidden = !uye;
+  $("misafirAd").hidden = !!uye;
+  $("misafirAd").required = !uye;
   $("yorumGiris").hidden = !!uye;
   $("listemLink").hidden = !uye;
   if(yorumFilmi) yorumlariYukle();
@@ -604,8 +628,10 @@ $("girisFormu").onsubmit = async e => {
 $("yorumFormu").onsubmit = async e => {
   e.preventDefault();
   const form = e.target, metin = form.elements.metin.value.trim();
-  if(!metin || !uye) return;
-  const ad = (uye.user_metadata && uye.user_metadata.takma_ad) || (admin ? "Seyirci" : "Üye");
+  if(!metin || form.elements.site.value) return;
+  const ad = uye ? (uye.user_metadata && uye.user_metadata.takma_ad) || (admin ? "Seyirci" : "Üye")
+    : $("misafirAd").value.trim();
+  if(!ad) return;
   const { error } = await db.from("yorumlar").insert({ film_id: yorumFilmi, ad, metin });
   if(error){ $("yorumHata").textContent = "Gönderilemedi: " + error.message; return; }
   form.reset();
