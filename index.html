@@ -105,6 +105,37 @@ header{position:relative;z-index:5}
 .ustIsik::before,.ustIsik::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27360%27%20height%3D%2784%27%20viewBox%3D%270%200%20360%2084%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237a4a10%27/%3E%3Cstop%20offset%3D%27.45%27%20stop-color%3D%27%23ffd27a%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%238a5614%27/%3E%3C/linearGradient%3E%3CradialGradient%20id%3D%27c%27%20cy%3D%27.55%27%20r%3D%27.55%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fffbe8%27/%3E%3Cstop%20offset%3D%27.4%27%20stop-color%3D%27%23ffe48c%27/%3E%3Cstop%20offset%3D%27.7%27%20stop-color%3D%27%23ffb832%27%20stop-opacity%3D%27.9%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23d9700b%27%20stop-opacity%3D%27.65%27/%3E%3C/radialGradient%3E%3CradialGradient%20id%3D%27h%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ffd47a%27%20stop-opacity%3D%27.8%27/%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%23ffae2e%27%20stop-opacity%3D%27.45%27/%3E%3Cstop%20offset%3D%27.65%27%20stop-color%3D%27%23ff9500%27%20stop-opacity%3D%27.16%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23ff8a00%27%20stop-opacity%3D%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2730%27%20cy%3D%2726.9%27%20r%3D%2727%27%20fill%3D%27url%28%23h%29%27/%3E%3Ccircle%20cx%3D%27150%27%20cy%3D%2742.3%27%20r%3D%2727%27%20fill%3D%27url%28%23h%29%27/%3E%3Ccircle%20cx%3D%27270%27%20cy%3D%2736.6%27%20r%3D%2727%27%20fill%3D%27url%28%23h%29%27/%3E%3C/svg%3E") repeat-x;animation:parla 3s ease-in-out infinite alternate}
 .ustIsik::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27360%27%20height%3D%2784%27%20viewBox%3D%270%200%20360%2084%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237a4a10%27/%3E%3Cstop%20offset%3D%27.45%27%20stop-color%3D%27%23ffd27a%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%238a5614%27/%3E%3C/linearGradient%3E%3CradialGradient%20id%3D%27c%27%20cy%3D%27.55%27%20r%3D%27.55%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fffbe8%27/%3E%3Cstop%20offset%3D%27.4%27%20stop-color%3D%27%23ffe48c%27/%3E%3Cstop%20offset%3D%27.7%27%20stop-color%3D%27%23ffb832%27%20stop-opacity%3D%27.9%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23d9700b%27%20stop-opacity%3D%27.65%27/%3E%3C/radialGradient%3E%3CradialGradient%20id%3D%27h%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ffd47a%27%20stop-opacity%3D%27.8%27/%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%23ffae2e%27%20stop-opacity%3D%27.45%27/%3E%3Cstop%20offset%3D%27.65%27%20stop-color%3D%27%23ff9500%27%20stop-opacity%3D%27.16%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23ff8a00%27%20stop-opacity%3D%270%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2790%27%20cy%3D%2734.6%27%20r%3D%2727%27%20fill%3D%27url%28%23h%29%27/%3E%3Ccircle%20cx%3D%27210%27%20cy%3D%2743.3%27%20r%3D%2727%27%20fill%3D%27url%28%23h%29%27/%3E%3Ccircle%20cx%3D%27330%27%20cy%3D%2728.9%27%20r%3D%2727%27%20fill%3D%27url%28%23h%29%27/%3E%3C/svg%3E");animation-delay:-3s}
 @media(prefers-reduced-motion:reduce){.ustIsik::before,.ustIsik::after{animation:none}}
+.duzen{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;align-items:start}
+.duzen .kunye{grid-template-columns:210px minmax(0,1fr)}
+.bilgiUst{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #3a3436;padding-bottom:10px}
+#ustPuan{white-space:nowrap;font-size:20px;color:#ffd27a}
+#ozet{max-height:170px;overflow:auto;margin:12px 0}
+#bilgiTablo{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:1px;background:#3a3436;border:1px solid #3a3436;margin:10px 0}
+#bilgiTablo div{background:var(--kutu);padding:8px 10px}
+#bilgiTablo small{display:block}
+#yonetmenSatiri a{color:#ff9aab;text-decoration:none}
+.genis{display:block;width:100%;margin-bottom:8px;padding:12px}
+.yanKutu{background:var(--kutu);border-radius:10px;margin-top:16px;overflow:hidden}
+.yanKutu h3{font-size:16px;padding:12px 16px;background:#2e292b}
+#sitePuan{display:flex;gap:14px;align-items:center;padding:14px 16px}
+#sitePuan i{font-size:48px;line-height:1;color:var(--vurgu);font-style:normal}
+#sitePuan b{font-size:24px}
+#sitePuan small{display:block}
+#yildizlar{padding:10px 12px}
+#yildizlar button{font-size:21px;padding:0 1px}
+.yanListe{display:block;padding:6px 0;overflow:visible}
+.yanListe a{display:flex;justify-content:space-between;padding:6px 16px;border:0}
+.yanListe a:hover{background:#332e30}
+.yanListe small{padding:0}
+.filmKart{display:flex;flex-direction:column}
+.filmKart .ac{background:none;padding:0;text-align:left;border-radius:0;flex:1}
+.filmKart .poster{position:relative}
+.rozet{position:absolute;background:#000b;border-radius:5px;padding:2px 7px;font-size:12px;font-weight:700}
+.rozet.su{top:8px;left:8px;color:#ffd27a}.rozet.sg{top:8px;right:8px}.rozet.au{bottom:8px;left:8px}.rozet.ag{bottom:8px;right:8px}
+.eylem{display:flex;gap:6px;justify-content:flex-end;padding:0 10px 10px}
+.eylem button{padding:5px 12px}
+@media(max-width:900px){.duzen{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.duzen .kunye{grid-template-columns:1fr}#bilgiTablo{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -139,20 +170,20 @@ header{position:relative;z-index:5}
         <button id="paylasBtn">Bağlantıyı kopyala</button>
       </div>
     </div>
+    <div class="duzen">
+    <div>
     <div class="kutu kunye">
       <div class="afis" id="afis"></div>
       <div>
-        <h1 id="baslik"></h1>
-        <div class="soluk" id="orijinal"></div>
-        <div class="meta" id="meta"></div>
-        <div class="meta" id="yonetmenSatiri"></div>
-        <div id="yildizlar"></div>
+        <div class="bilgiUst"><div><h1 id="baslik"></h1><div class="soluk" id="orijinal"></div></div><b id="ustPuan"></b></div>
+        <p id="ozet"></p>
+        <div id="bilgiSatirlari"></div>
+        <div id="bilgiTablo"></div>
+        <div id="yonetmenSatiri"></div>
         <div class="satir">
           <button id="fragmanBtn">▶ Fragman</button>
           <button id="begenBtn"></button>
-          <button id="listeBtn"></button>
         </div>
-        <p id="ozet"></p>
         <div class="satir" id="adminSatiri" hidden>
           <button id="duzenleBtn">Düzenle</button>
           <button id="silBtn" class="sil">Sil</button>
@@ -161,7 +192,11 @@ header{position:relative;z-index:5}
     </div>
     <h2 class="bolumBaslik">Oyuncular</h2>
     <div class="oyuncuSerit" id="oyuncuSerit"></div>
-        <div class="kutu">
+    <div id="benzerAlani">
+      <h2 class="bolumBaslik">Benzer Filmler</h2>
+      <div class="izgara" id="benzer"></div>
+    </div>
+        <div class="kutu" style="margin-top:28px">
           <h3 id="yorumBaslik">Yorumlar</h3>
           <form id="yorumFormu">
             <input name="ad" id="misafirAd" maxlength="30" placeholder="Adın" aria-label="Adın" required>
@@ -173,6 +208,21 @@ header{position:relative;z-index:5}
           <p class="hata" id="yorumHata"></p>
           <div id="yorumlar"></div>
         </div>
+    </div>
+    <aside>
+      <button id="izledimBtn" class="genis"></button>
+      <button id="listeBtn" class="genis"></button>
+      <button id="yanPaylas" class="genis">↪ Paylaş</button>
+      <div class="yanKutu"><h3>Site Puanı</h3><div id="sitePuan"></div></div>
+      <div class="yanKutu"><h3>Puan Ver</h3><div id="yildizlar"></div></div>
+      <div class="yanKutu"><h3>Türlerine Göre Filmler</h3><nav class="yanListe" id="turListesi"></nav></div>
+      <div class="yanKutu"><h3>Özel Kategoriler</h3><nav class="yanListe" id="yilListesi"></nav></div>
+    </aside>
+    </div>
+    <div id="ilgiAlani">
+      <h2 class="bolumBaslik">İlginizi Çekebilir</h2>
+      <div class="izgara" id="ilgi"></div>
+    </div>
   </section>
   <h2 class="bolumBaslik" id="listeBaslik">Filmler</h2>
   <div class="satir" id="kisiSatiri" hidden>
@@ -207,6 +257,8 @@ header{position:relative;z-index:5}
     <label>Süre (dakika) <input name="sure" type="number" min="1" max="1000"></label>
     <label>Orijinal adı <input name="orijinal_ad"></label>
     <label>Ülke <input name="ulke"></label>
+    <label>Dil <input name="dil" placeholder="Türkçe Dublaj, Türkçe Altyazılı"></label>
+    <label>Kalite <input name="kalite" maxlength="6" placeholder="HD"></label>
     <label>Poster resmi linki <input name="poster"></label>
     <label>Film linki (YouTube, embed ya da .mp4) <input name="film_link"></label>
     <label>Fragman linki <input name="fragman_link"></label>
@@ -296,6 +348,7 @@ function sec(sira){
   [...$("sekmeler").children].forEach((x, i) => x.classList.toggle("aktif", i === sira));
   $("kapak").hidden = true;
   oynat(k ? k.link : "");
+  if(k && k.ad !== "Fragman") izlenmeSay(secili);
   if(plyr){ const p = plyr.play(); if(p && p.catch) p.catch(() => {}); }
 }
 
@@ -313,35 +366,115 @@ function oynaticiyiKur(f){
   $("kapak").hidden = false;
 }
 
-let puanlar = [], begeniler = [], liste = [];
+let puanlar = [], begeniler = [], liste = [], izlenen = [], yorumSayilari = [];
 
 async function tepkiYukle(){
-  const [p, b, l] = await Promise.all(["puanlar","begeniler","listem"].map(t => db.from(t).select("*")));
-  puanlar = p.data || []; begeniler = b.data || []; liste = l.data || [];
+  const [p, b, l, i] = await Promise.all(["puanlar","begeniler","listem","izlediklerim"].map(t => db.from(t).select("*")));
+  puanlar = p.data || []; begeniler = b.data || []; liste = l.data || []; izlenen = i.data || [];
+  const y = await db.from("yorumlar").select("film_id");
+  yorumSayilari = y.data || [];
   ciz();
 }
 
+const puanlari = f => puanlar.filter(x => x.film_id === f.id);
+const ortalama = f => { const l = puanlari(f); return l.length ? l.reduce((t, x) => t + x.puan, 0) / l.length : 0; };
+const benimMi = (dizi, f) => !!uye && dizi.some(x => x.film_id === f.id && x.user_id === uye.id);
+const turleri = f => String(f.tur || "").split(",").map(x => x.trim()).filter(Boolean);
+
 function tepkiCiz(f){
-  const bunun = puanlar.filter(x => x.film_id === f.id);
-  const ort = bunun.length ? bunun.reduce((t, x) => t + x.puan, 0) / bunun.length : 0;
+  const bunun = puanlari(f), ort = ortalama(f);
   const benim = uye && bunun.find(x => x.user_id === uye.id);
-  const yildiz = Array.from({ length:10 }, (_, i) => {
-    const d = el("button", "★", i < Math.round(ort) ? "dolu" : "");
+  const goster = benim ? benim.puan : 0;
+  $("yildizlar").replaceChildren(...Array.from({ length:10 }, (_, i) => {
+    const d = el("button", "★", i < goster ? "dolu" : "");
     d.title = (i + 1) + " puan ver";
     d.onclick = () => tepki(() => db.from("puanlar").upsert({ film_id:f.id, user_id:uye.id, puan:i + 1 }));
     return d;
-  });
-  $("yildizlar").replaceChildren(...yildiz,
-    el("b", bunun.length ? ort.toFixed(1) + " / 10" : "Henüz puan yok"),
-    el("small", bunun.length ? " (" + bunun.length + " oy" + (benim ? ", senin: " + benim.puan : "") + ")" : ""));
-  const begendi = uye && begeniler.some(x => x.film_id === f.id && x.user_id === uye.id);
-  const listede = uye && liste.some(x => x.film_id === f.id && x.user_id === uye.id);
+  }));
+  const yazi = el("div");
+  yazi.append(el("b", bunun.length ? ort.toFixed(1) + " / 10" : "- / 10"), el("small", bunun.length + " oy"));
+  $("sitePuan").replaceChildren(el("i", "★"), yazi);
+  $("ustPuan").textContent = bunun.length ? "★ " + ort.toFixed(1) : "";
+  const begendi = benimMi(begeniler, f), listede = benimMi(liste, f), izledi = benimMi(izlenen, f);
   $("begenBtn").textContent = (begendi ? "♥ Beğendin " : "♡ Beğen ") + begeniler.filter(x => x.film_id === f.id).length;
   $("begenBtn").className = begendi ? "aktif" : "";
   $("listeBtn").textContent = listede ? "✓ Listemde" : "+ Listeye ekle";
-  $("listeBtn").className = listede ? "aktif" : "";
+  $("listeBtn").className = listede ? "genis aktif" : "genis";
+  $("izledimBtn").textContent = izledi ? "✓ İzledin" : "👁 İzledim olarak işaretle";
+  $("izledimBtn").className = izledi ? "genis aktif" : "genis";
   $("begenBtn").onclick = () => tepki(() => degistir("begeniler", f.id, begendi));
   $("listeBtn").onclick = () => tepki(() => degistir("listem", f.id, listede));
+  $("izledimBtn").onclick = () => tepki(() => degistir("izlediklerim", f.id, izledi));
+}
+
+function bilgiCiz(f){
+  $("bilgiSatirlari").replaceChildren(...[["Tür", f.tur], ["Dil", f.dil]].filter(x => x[1]).map(x => {
+    const p = el("p"); p.append(el("span", x[0] + ": ", "soluk"), x[1]); return p;
+  }));
+  $("bilgiTablo").replaceChildren(...[["Süre", f.sure && f.sure + " dakika"], ["İzlenme", (f.izlenme || 0).toLocaleString("tr-TR")], ["Yıl", f.yil], ["Ülke", f.ulke]]
+    .map(x => { const d = el("div"); d.append(el("small", x[0]), el("b", x[1] || "-")); return d; }));
+}
+
+function yanCiz(){
+  const say = degerler => degerler.reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map());
+  const bag = (yazi, adres, adet) => { const a = el("a", yazi); a.href = "#" + adres; a.append(el("small", adet)); return a; };
+  const turler = [...say(filmler.flatMap(turleri))].sort((a, b) => a[0].localeCompare(b[0], "tr"));
+  $("turListesi").replaceChildren(...turler.map(([t, n]) => bag(t + " Filmleri", "tur-" + encodeURIComponent(t), n)));
+  if(!turler.length) $("turListesi").append(el("a", "Henüz tür eklenmedi."));
+  const yillar = [...say(filmler.map(f => f.yil).filter(Boolean))].sort((a, b) => b[0] - a[0]);
+  $("yilListesi").replaceChildren(...yillar.map(([y, n]) => bag(y + " Filmleri", "yil-" + y, n)));
+}
+
+const filmeGit = f => { $("ara").value = ""; location.hash = "film-" + f.id; scrollTo(0,0); };
+
+function filmKarti(f){
+  const k = el("div", null, "kart filmKart"), ac = el("button", null, "ac"), p = el("div", null, "poster");
+  const resim = el("span", "🎬");
+  if(f.poster){
+    const r = el("img"); r.src = f.poster; r.alt = "";
+    r.onerror = () => r.replaceWith(el("span", "🎬"));
+    p.append(r);
+  } else p.append(resim);
+  const rozet = (yazi, yer) => { if(yazi) p.append(el("span", yazi, "rozet " + yer)); };
+  const n = yorumSayilari.filter(x => x.film_id === f.id).length, dil = String(f.dil || "").toLocaleLowerCase("tr");
+  rozet(puanlari(f).length && "★ " + ortalama(f).toFixed(1), "su");
+  rozet(n && "💬 " + n, "sg");
+  rozet(f.kalite, "au");
+  rozet(dil.includes("dublaj") && dil.includes("altyaz") ? "DUAL" : dil.includes("dublaj") ? "DUBLAJ" : dil.includes("altyaz") ? "ALTYAZI" : "", "ag");
+  const yazi = el("p", f.ad);
+  yazi.append(el("br"), el("small", [f.yil, f.sure && f.sure + " dk"].filter(Boolean).join(" · ")));
+  ac.append(p, yazi);
+  ac.onclick = () => filmeGit(f);
+  const dugme = (tablo, dizi, isaret, ad) => {
+    const var_ = benimMi(dizi, f), d = el("button", isaret, var_ ? "aktif" : "");
+    d.title = ad; d.setAttribute("aria-label", ad);
+    d.onclick = () => tepki(() => degistir(tablo, f.id, var_));
+    return d;
+  };
+  const eylem = el("div", null, "eylem");
+  eylem.append(dugme("listem", liste, "🔖", "Listeye ekle"), dugme("izlediklerim", izlenen, "✓", "İzledim"));
+  k.append(ac, eylem);
+  return k;
+}
+
+function onerCiz(f){
+  const diger = filmler.filter(x => x.id !== f.id), t = turleri(f);
+  const benzer = diger.filter(x => turleri(x).some(y => t.includes(y))).slice(0, 4);
+  let ilgi = diger.filter(x => !benzer.includes(x)).sort((a, b) => ortalama(b) - ortalama(a) || (b.izlenme || 0) - (a.izlenme || 0));
+  if(!ilgi.length) ilgi = diger;
+  $("benzer").replaceChildren(...benzer.map(filmKarti));
+  $("ilgi").replaceChildren(...ilgi.slice(0, 6).map(filmKarti));
+  $("benzerAlani").hidden = !benzer.length;
+  $("ilgiAlani").hidden = !ilgi.length;
+}
+
+async function izlenmeSay(f){
+  const anahtar = "izlendi-" + f.id;
+  try{ if(sessionStorage.getItem(anahtar)) return; sessionStorage.setItem(anahtar, "1"); }catch(e){}
+  const { error } = await db.rpc("izlendi", { film:f.id });
+  if(error) return;
+  f.izlenme = (f.izlenme || 0) + 1;
+  if(secili && secili.id === f.id) bilgiCiz(f);
 }
 
 const degistir = (tablo, filmNo, var_) => var_
@@ -359,8 +492,9 @@ function detayCiz(f){
   $("baslik").textContent = f.ad + (f.yil ? " (" + f.yil + ")" : "");
   $("yolAd").textContent = f.ad;
   $("orijinal").textContent = f.orijinal_ad || "";
-  $("meta").replaceChildren(...[["Tür", f.tur], ["Süre", f.sure && f.sure + " dk"], ["Ülke", f.ulke]]
-    .filter(x => x[1]).map(x => el("span", x[0] + ": " + x[1])));
+  bilgiCiz(f);
+  yanCiz();
+  onerCiz(f);
   const y = el("span", "Yönetmen: ");
   if(f.yonetmen){ const a = el("a", f.yonetmen); a.href = "#kisi-" + encodeURIComponent(f.yonetmen); y.append(a); }
   else y.append("-");
@@ -438,7 +572,9 @@ function ciz(){
   const hash = location.hash.slice(1);
   const filmNo = hash.match(/^film-(\d+)$/);
   secili = filmNo ? filmler.find(f => String(f.id) === filmNo[1]) || null : null;
-  let kisi = "";
+  let kisi = "", suz = null;
+  const sm = hash.match(/^(tur|yil)-(.+)$/);
+  if(sm){ try{ suz = { alan:sm[1], deger:decodeURIComponent(sm[2]) }; }catch(e){} }
   if(hash.startsWith("kisi-")){ try{ kisi = decodeURIComponent(hash.slice(5)); }catch(e){} }
   bolum = ["oyuncular","yonetmenler","listem"].includes(hash) ? hash : "filmler";
   document.querySelectorAll("[data-bolum]").forEach(x => x.classList.toggle("aktif", x.dataset.bolum === bolum));
@@ -446,7 +582,7 @@ function ciz(){
   $("detayAlani").hidden = !secili;
   $("adminSatiri").hidden = !admin;
   if(secili){
-    const f = secili, anahtar = JSON.stringify(f);
+    const f = secili, anahtar = JSON.stringify({ ...f, izlenme:0 });
     detayCiz(f);
     $("ozet").textContent = f.ozet || "Henüz özet eklenmedi.";
     if(yorumFilmi !== f.id){ yorumFilmi = f.id; $("yorumFormu").reset(); yorumlariYukle(); }
@@ -462,8 +598,9 @@ function ciz(){
       .filter(f => bolum !== "listem" || (uye && liste.some(x => x.film_id === f.id && x.user_id === uye.id)))
       .filter(f => [f.ad, f.yonetmen, ...(f.oyuncular || [])].some(x => uyar(x || "")))
       .filter(f => !kisi || f.yonetmen === kisi || (f.oyuncular || []).includes(kisi))
-      .filter(f => !secili || f.id !== secili.id)
-      .map(f => duzenlenebilir(kart(f.ad, f.yil || "", f.poster, () => { $("ara").value = ""; location.hash = "film-" + f.id; scrollTo(0,0); }), () => formAc(f)));
+      .filter(f => !suz || (suz.alan === "yil" ? String(f.yil) === suz.deger : turleri(f).includes(suz.deger)))
+      .map(f => duzenlenebilir(filmKarti(f), () => formAc(f)));
+    if(secili) kartlar = [];
   } else {
     const kayitli = kisiler.filter(k => k.tur === tur);
     const adlar = [...new Set([...kayitli.map(k => k.ad), ...filmler.flatMap(kisileri)])];
@@ -476,7 +613,7 @@ function ciz(){
     });
   }
   const bos = !kartlar.length && !secili;
-  if(admin && !secili && !kisi && bolum !== "listem"){
+  if(admin && !secili && !kisi && !suz && bolum !== "listem"){
     const arti = el("button", null, "kart ekle");
     arti.append(el("span","+"), el("p", bolum === "filmler" ? "Film ekle" : tur === "oyuncu" ? "Oyuncu ekle" : "Yönetmen ekle"));
     arti.onclick = () => bolum === "filmler" ? formAc(null) : kisiFormAc(null, tur);
@@ -485,9 +622,9 @@ function ciz(){
   acikKisi = kisi ? kisiler.find(k => k.ad === kisi) || null : null;
   $("kisiSatiri").hidden = !(admin && acikKisi);
   $("liste").replaceChildren(...kartlar);
-  $("listeBaslik").textContent = secili ? "Diğer filmler" : kisi ? kisi + " filmleri" :
+  $("listeBaslik").textContent = suz ? suz.deger + " Filmleri" : kisi ? kisi + " filmleri" :
     bolum === "listem" ? "İzleme Listem" : bolum === "oyuncular" ? "Oyuncular" : bolum === "yonetmenler" ? "Yönetmenler" : "Filmler";
-  $("listeBaslik").hidden = !!secili && !kartlar.length;
+  $("listeBaslik").hidden = !!secili;
   $("durum").textContent = bos ? "Burada henüz bir şey yok." : "";
 }
 
@@ -539,7 +676,7 @@ function formAc(film){
   form.dataset.id = film ? film.id : "";
   $("formBaslik").textContent = film ? "Filmi düzenle" : "Yeni film";
   $("filmHata").textContent = "";
-  if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","orijinal_ad","ulke","poster","film_link","fragman_link"]) form.elements[alan].value = film[alan] ?? "";
+  if(film) for(const alan of ["ad","yil","yonetmen","ozet","tur","sure","orijinal_ad","ulke","dil","kalite","poster","film_link","fragman_link"]) form.elements[alan].value = film[alan] ?? "";
   if(film) form.elements.oyuncular.value = (film.oyuncular || []).join(", ");
   $("filmPenceresi").showModal();
 }
@@ -592,6 +729,10 @@ $("kisiFormu").onsubmit = async e => {
 };
 document.querySelectorAll("[data-kapat]").forEach(b => b.onclick = () => b.closest("dialog").close());
 $("ara").oninput = () => { if(location.hash) history.replaceState(null, "", location.pathname); ciz(); };
+$("yanPaylas").onclick = async () => {
+  if(navigator.share){ try{ await navigator.share({ title:secili.ad, url:location.href }); }catch(e){} }
+  else $("paylasBtn").click();
+};
 $("paylasBtn").onclick = async e => {
   try{ await navigator.clipboard.writeText(location.href); e.target.textContent = "Kopyalandı"; }
   catch(err){ prompt("Bağlantı:", location.href); }
@@ -659,7 +800,7 @@ $("filmFormu").onsubmit = async e => {
     yonetmen: v("yonetmen"),
     ozet: v("ozet"),
     orijinal_ad: v("orijinal_ad"),
-    ulke: v("ulke"),
+    ulke: v("ulke"), dil: v("dil").trim(), kalite: v("kalite").trim(),
     tur: v("tur"),
     sure: v("sure") ? Number(v("sure")) : null,
     oyuncular: v("oyuncular").split(",").map(s => s.trim()).filter(Boolean),
