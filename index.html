@@ -152,6 +152,28 @@ header{position:relative;z-index:5}
 #posterOnizleme img{width:100%;height:100%;object-fit:cover}
 .altCubuk{position:sticky;bottom:0;background:var(--kutu);padding:10px 0 16px;border-top:1px solid #3a3436}
 @media(max-width:560px){.ikili{grid-template-columns:1fr}}
+#vitrinAlani{position:relative;margin-bottom:24px}
+#vitrin{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;scrollbar-width:none}
+#vitrin::-webkit-scrollbar{display:none}
+.slayt{flex:0 0 calc((100% - 10px)/6);scroll-snap-align:start;position:relative;aspect-ratio:2/3;padding:0;border-radius:0;overflow:hidden;background:var(--kutu);text-align:left}
+.slayt img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.slayt:hover img{transform:scale(1.05)}
+.slayt div{position:absolute;left:0;right:0;bottom:0;padding:40px 10px 10px;background:linear-gradient(transparent,#000d 45%);font-size:12px;line-height:1.6}
+.slayt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ok{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:#000b;padding:0;font-size:20px}
+.ok.sol{left:10px}.ok.sag{right:10px}
+#anaDuzen.duzen #anaYan .yanKutu:first-child{margin-top:0}
+#anaSekmeler{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+#anaSekmeler button{white-space:nowrap;background:none;color:#b9b2b4}
+#anaSekmeler button.aktif{background:var(--vurgu);color:#fff;font-weight:700}
+#anaDuzen .bolumBaslik{margin-top:0;margin-bottom:14px}
+.yanListe .im{display:inline-block;min-width:26px;margin-right:10px;border-radius:4px;background:#5a5256;font-size:11px;font-weight:700;text-align:center}
+.yanListe .im.tr{background:#c8102e}
+.yanListe a span.yazi{flex:1}
+dialog label.onay{display:flex;gap:8px;align-items:center}
+dialog label.onay input{width:auto}
+@media(max-width:900px){.slayt{flex-basis:calc((100% - 4px)/3)}}
+@media(max-width:560px){.slayt{flex-basis:calc((100% - 2px)/2)}}
 </style>
 </head>
 <body>
@@ -231,7 +253,8 @@ header{position:relative;z-index:5}
       <button id="yanPaylas" class="genis">↪ Paylaş</button>
       <div class="yanKutu"><h3>Site Puanı</h3><div id="sitePuan"></div></div>
       <div class="yanKutu"><h3>Puan Ver</h3><div id="yildizlar"></div></div>
-      <div class="yanKutu"><h3>Türlerine Göre Filmler</h3><nav class="yanListe" id="turListesi"></nav></div>
+      <div class="yanKutu"><h3>Türlerine Göre Filmler</h3><nav class="yanListe turListe"></nav></div>
+      <div class="yanKutu"><h3>Dillere Göre Filmler</h3><nav class="yanListe dilListe"></nav></div>
       <div class="yanKutu"><h3>Özel Kategoriler</h3><nav class="yanListe" id="yilListesi"></nav></div>
     </aside>
     </div>
@@ -240,6 +263,14 @@ header{position:relative;z-index:5}
       <div class="izgara" id="ilgi"></div>
     </div>
   </section>
+  <div id="vitrinAlani" hidden aria-label="Öne çıkan filmler">
+    <div id="vitrin"></div>
+    <button type="button" class="ok sol" aria-label="Önceki">←</button>
+    <button type="button" class="ok sag" aria-label="Sonraki">→</button>
+  </div>
+  <div id="anaDuzen">
+  <div>
+  <div id="anaSekmeler" hidden></div>
   <h2 class="bolumBaslik" id="listeBaslik">Filmler</h2>
   <div class="satir" id="kisiSatiri" hidden>
     <button id="kisiDuzenle">Düzenle</button>
@@ -247,6 +278,12 @@ header{position:relative;z-index:5}
   </div>
   <p id="durum">Yükleniyor...</p>
   <div class="izgara" id="liste"></div>
+  </div>
+  <aside id="anaYan" hidden>
+    <div class="yanKutu"><h3>🎧 Dillere Göre Filmler</h3><nav class="yanListe dilListe"></nav></div>
+    <div class="yanKutu"><h3>Türlerine Göre Filmler</h3><nav class="yanListe turListe"></nav></div>
+  </aside>
+  </div>
 </main>
 
 <dialog id="girisPenceresi">
@@ -282,6 +319,7 @@ header{position:relative;z-index:5}
         <label>Yönetmen <input name="yonetmen" list="yonetmenOneri"></label>
         <label>Ülke <input name="ulke" list="ulkeOneri"></label>
       </div>
+      <label class="onay"><input type="checkbox" name="oneri"> Tavsiye Filmler'de göster</label>
       <label>Oyuncular (virgülle ayır) <input name="oyuncular"></label>
       <label>Kayıtlı oyunculardan ekle <input id="oyuncuSec" list="oyuncuOneri" placeholder="İsim yazmaya başla ve seç"></label>
       <datalist id="yonetmenOneri"></datalist><datalist id="ulkeOneri"></datalist><datalist id="oyuncuOneri"></datalist>
@@ -463,12 +501,68 @@ function bilgiCiz(f){
     .map(x => { const d = el("div"); d.append(el("small", x[0]), el("b", x[1] || "-")); return d; }));
 }
 
+const DILLER = { altyazi:{ ad:"Türkçe Altyazılı", ara:"altyaz", im:"CC", sinif:"" }, dublaj:{ ad:"Türkçe Dublaj", ara:"dublaj", im:"TR", sinif:"tr" } };
+const dilUyar = (f, a) => !!DILLER[a] && String(f.dil || "").toLocaleLowerCase("tr").includes(DILLER[a].ara);
+
+const yorumAdedi = f => yorumSayilari.filter(x => x.film_id === f.id).length;
+const begeniAdedi = f => begeniler.filter(x => x.film_id === f.id).length;
+const SEKMELER = {
+  yeni:{ ad:"Yeni Eklenenler", suz:() => true },
+  tavsiye:{ ad:"Tavsiye Filmler", suz:f => f.oneri },
+  puan:{ ad:"Puanı 7+", suz:f => ortalama(f) >= 7, sira:ortalama },
+  yorum:{ ad:"En Çok Yorumlananlar", suz:f => yorumAdedi(f) > 0, sira:yorumAdedi },
+  begeni:{ ad:"En Çok Beğenilenler", suz:f => begeniAdedi(f) > 0, sira:begeniAdedi }
+};
+let sekme = "yeni", vitrinImza = "";
+const yenidenEskiye = (a, b) => b.id - a.id;
+
+function sekmeCiz(){
+  $("anaSekmeler").replaceChildren(...Object.entries(SEKMELER).map(([anahtar, x]) => {
+    const d = el("button", x.ad, sekme === anahtar ? "aktif" : "");
+    d.type = "button"; d.setAttribute("aria-pressed", sekme === anahtar);
+    d.onclick = () => { sekme = anahtar; ciz(); };
+    return d;
+  }));
+}
+
+function vitrinCiz(goster){
+  const secilen = [...filmler].sort((a, b) => !!b.oneri - !!a.oneri || yenidenEskiye(a, b)).slice(0, 12);
+  $("vitrinAlani").hidden = !goster || !secilen.length;
+  const imza = JSON.stringify(secilen.map(f => [f.id, f.ad, f.poster, f.yil, f.dil, yorumAdedi(f), ortalama(f)]));
+  if(imza === vitrinImza) return;
+  vitrinImza = imza;
+  $("vitrin").replaceChildren(...secilen.map(f => {
+    const d = el("button", null, "slayt"); d.type = "button";
+    if(f.poster){ const r = el("img"); r.src = f.poster; r.alt = ""; r.onerror = () => r.remove(); d.append(r); }
+    const alt = el("div"), puan = puanlari(f).length;
+    alt.append(el("span", [f.yil, "💬 " + yorumAdedi(f), puan ? "★ " + ortalama(f).toFixed(1) : ""].filter(Boolean).join("  ")), el("b", f.ad), el("span", f.dil || f.tur || ""));
+    d.append(alt);
+    d.onclick = () => filmeGit(f);
+    return d;
+  }));
+}
+
+function kaydir(yon){
+  const v = $("vitrin"), son = v.scrollWidth - v.clientWidth;
+  const hedef = yon > 0 && v.scrollLeft >= son - 4 ? 0 : yon < 0 && v.scrollLeft <= 4 ? son : v.scrollLeft + yon * v.clientWidth / 2;
+  v.scrollTo({ left:hedef, behavior:"smooth" });
+}
+document.querySelector(".ok.sol").onclick = () => kaydir(-1);
+document.querySelector(".ok.sag").onclick = () => kaydir(1);
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)
+  setInterval(() => { if(!$("vitrinAlani").hidden && !$("vitrinAlani").matches(":hover, :focus-within") && !document.hidden) kaydir(1); }, 5000);
+
 function yanCiz(){
   const say = degerler => degerler.reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map());
   const bag = (yazi, adres, adet) => { const a = el("a", yazi); a.href = "#" + adres; a.append(el("small", adet)); return a; };
   const turler = [...say(filmler.flatMap(turleri))].sort((a, b) => a[0].localeCompare(b[0], "tr"));
-  $("turListesi").replaceChildren(...turler.map(([t, n]) => bag(t + " Filmleri", "tur-" + encodeURIComponent(t), n)));
-  if(!turler.length) $("turListesi").append(el("a", "Henüz tür eklenmedi."));
+  const hepsine = (sinif, yap) => document.querySelectorAll(sinif).forEach(kutu => kutu.replaceChildren(...yap()));
+  hepsine(".turListe", () => turler.length ? turler.map(([t, n]) => bag(t + " Filmleri", "tur-" + encodeURIComponent(t), n)) : [el("a", "Henüz tür eklenmedi.")]);
+  hepsine(".dilListe", () => Object.entries(DILLER).map(([anahtar, d]) => {
+    const a = el("a"); a.href = "#dil-" + anahtar;
+    a.append(el("span", d.im, "im " + d.sinif), el("span", d.ad, "yazi"), el("small", filmler.filter(f => dilUyar(f, anahtar)).length));
+    return a;
+  }));
   const yillar = [...say(filmler.map(f => f.yil).filter(Boolean))].sort((a, b) => b[0] - a[0]);
   $("yilListesi").replaceChildren(...yillar.map(([y, n]) => bag(y + " Filmleri", "yil-" + y, n)));
 }
@@ -621,7 +715,7 @@ function ciz(){
   const filmNo = hash.match(/^film-(\d+)$/);
   secili = filmNo ? filmler.find(f => String(f.id) === filmNo[1]) || null : null;
   let kisi = "", suz = null;
-  const sm = hash.match(/^(tur|yil)-(.+)$/);
+  const sm = hash.match(/^(tur|yil|dil)-(.+)$/);
   if(sm){ try{ suz = { alan:sm[1], deger:decodeURIComponent(sm[2]) }; }catch(e){} }
   if(hash.startsWith("kisi-")){ try{ kisi = decodeURIComponent(hash.slice(5)); }catch(e){} }
   bolum = ["oyuncular","yonetmenler","listem"].includes(hash) ? hash : "filmler";
@@ -639,6 +733,14 @@ function ciz(){
 
   const q = $("ara").value.toLocaleLowerCase("tr");
   const uyar = x => String(x).toLocaleLowerCase("tr").includes(q);
+  const anasayfa = bolum === "filmler" && !secili && !kisi && !suz && !q;
+  const yanli = bolum === "filmler" && !secili;
+  $("anaYan").hidden = !yanli;
+  $("anaDuzen").classList.toggle("duzen", yanli);
+  $("anaSekmeler").hidden = !anasayfa;
+  if(anasayfa) sekmeCiz();
+  if(yanli) yanCiz();
+  vitrinCiz(anasayfa);
   let kartlar;
   const tur = bolum === "oyuncular" ? "oyuncu" : "yonetmen";
   if(bolum === "filmler" || bolum === "listem"){
@@ -646,7 +748,9 @@ function ciz(){
       .filter(f => bolum !== "listem" || (uye && liste.some(x => x.film_id === f.id && x.user_id === uye.id)))
       .filter(f => [f.ad, f.yonetmen, ...(f.oyuncular || [])].some(x => uyar(x || "")))
       .filter(f => !kisi || f.yonetmen === kisi || (f.oyuncular || []).includes(kisi))
-      .filter(f => !suz || (suz.alan === "yil" ? String(f.yil) === suz.deger : turleri(f).includes(suz.deger)))
+      .filter(f => !suz || (suz.alan === "yil" ? String(f.yil) === suz.deger : suz.alan === "dil" ? dilUyar(f, suz.deger) : turleri(f).includes(suz.deger)))
+      .filter(f => !anasayfa || SEKMELER[sekme].suz(f))
+      .sort((a, b) => (anasayfa && SEKMELER[sekme].sira ? SEKMELER[sekme].sira(b) - SEKMELER[sekme].sira(a) : 0) || yenidenEskiye(a, b))
       .map(f => duzenlenebilir(filmKarti(f), () => formAc(f)));
     if(secili) kartlar = [];
   } else {
@@ -661,7 +765,7 @@ function ciz(){
     });
   }
   const bos = !kartlar.length && !secili;
-  if(admin && !secili && !kisi && !suz && bolum !== "listem"){
+  if(admin && !secili && !kisi && !suz && bolum !== "listem" && (!anasayfa || sekme === "yeni")){
     const arti = el("button", null, "kart ekle");
     arti.append(el("span","+"), el("p", bolum === "filmler" ? "Film ekle" : tur === "oyuncu" ? "Oyuncu ekle" : "Yönetmen ekle"));
     arti.onclick = () => bolum === "filmler" ? formAc(null) : kisiFormAc(null, tur);
@@ -670,10 +774,10 @@ function ciz(){
   acikKisi = kisi ? kisiler.find(k => k.ad === kisi) || null : null;
   $("kisiSatiri").hidden = !(admin && acikKisi);
   $("liste").replaceChildren(...kartlar);
-  $("listeBaslik").textContent = suz ? suz.deger + " Filmleri" : kisi ? kisi + " filmleri" :
+  $("listeBaslik").textContent = suz ? (suz.alan === "dil" ? DILLER[suz.deger]?.ad || suz.deger : suz.deger) + " Filmleri" : kisi ? kisi + " filmleri" :
     bolum === "listem" ? "İzleme Listem" : bolum === "oyuncular" ? "Oyuncular" : bolum === "yonetmenler" ? "Yönetmenler" : "Filmler";
-  $("listeBaslik").hidden = !!secili;
-  $("durum").textContent = bos ? "Burada henüz bir şey yok." : "";
+  $("listeBaslik").hidden = !!secili || anasayfa;
+  $("durum").textContent = bos || (anasayfa && !filmler.some(SEKMELER[sekme].suz)) ? "Burada henüz bir şey yok." : "";
 }
 
 async function yukle(){
@@ -833,13 +937,14 @@ function formAc(film){
   formNo++;
   $("filmBilgi").textContent = "";
   $("otoBilgi").textContent = "Linki yapıştırınca boş alanlar kendiliğinden doldurulur.";
+  form.elements.oneri.checked = !!film?.oneri;
   $("kaydetYeni").hidden = !!film;
   onerileriDoldur(); cipleriCiz(); posterCiz();
   if(!$("filmPenceresi").open) $("filmPenceresi").showModal();
   $("filmPenceresi").scrollTop = 0;
 }
 
-window.onhashchange = ciz;
+window.onhashchange = () => { if(/^#(tur|yil|dil)-/.test(location.hash)) scrollTo(0,0); ciz(); };
 
 function kisiFormAc(kayit, tur, eskiAd){
   const form = $("kisiFormu");
@@ -982,6 +1087,7 @@ $("filmFormu").onsubmit = async e => {
       return { ad: ad.value.trim() || "Alternatif " + (i + 1), link: temizle(link.value) };
     }).filter(k => k.link)
   };
+  if(filmler.some(f => "oneri" in f) || form.elements.oneri.checked) film.oneri = form.elements.oneri.checked;
   const id = form.dataset.id;
   const sorgu = id ? db.from("filmler").update(film).eq("id", id) : db.from("filmler").insert(film);
   dugmeler.forEach(d => d.disabled = true);
